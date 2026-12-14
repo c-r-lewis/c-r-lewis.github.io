@@ -133,7 +133,7 @@ export const projects: { name: string; repo: string; url?: string; text: T; stac
     name: "Data Go Fast",
     repo: "data-go-fast",
     url: "https://github.com/DO-JENC/data-go-fast",
-    text: "Team project at Polytech: an event-driven data processing app. A Rust API streams uploads to S3 and queues jobs in Redis, and a Rust worker runs the filtering and aggregation pipelines. Built by four students.",
+    text: "Event-driven data processing app. A Rust API streams uploads to S3 and queues jobs in Redis, and a Rust worker runs the filtering and aggregation pipelines. Built by a team of four.",
     stack: ["Rust", "Redis", "S3", "PostgreSQL", "React"],
   },
   {
