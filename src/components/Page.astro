@@ -1,0 +1,327 @@
+---
+import "@fontsource-variable/schibsted-grotesk";
+import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/ibm-plex-mono/500.css";
+import "../styles/site.css";
+import Mail from "@lucide/astro/icons/mail";
+import ArrowUpRight from "@lucide/astro/icons/arrow-up-right";
+import Sun from "@lucide/astro/icons/sun";
+import Moon from "@lucide/astro/icons/moon";
+import Brand from "./Brand.astro";
+import { ui, destinations, links, polycloud as pc, journey, jobs, projects, education, skills, volunteering, interests } from "../data/content";
+
+const t = ui;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const url = (p: string) => base + p;
+
+// Timeline maths: months from Jan 2024 to Oct 2027
+const m0 = 2024 * 12;
+const span = 2027 * 12 + 9 - m0;
+const pos = ([y, m]: [number, number]) => ((y * 12 + m - 1 - m0) / span) * 100;
+const now = new Date();
+const today = Math.min(100, pos([now.getFullYear(), now.getMonth() + 1]));
+const years = [2024, 2025, 2026, 2027];
+const bar = (j: (typeof journey)[number]) => {
+  const l = pos(j.from);
+  const r = j.to ? pos([j.to[0], j.to[1] + 1]) : 100;
+  return `left:${l}%;width:${r - l}%`;
+};
+const sec = { work: "Two apprenticeships and an internship, alongside my studies.", projects: "Things I've built in school and on my own time. All on GitHub.", background: "Education, skills and life outside work." };
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <script is:inline>
+    // Apply a saved light/dark choice before the page paints (no flash).
+    try { const t = localStorage.getItem("theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch {}
+  </script>
+  <title>{t.title}</title>
+  <meta name="description" content={t.description} />
+  <meta property="og:title" content={t.title} />
+  <meta property="og:description" content={t.description} />
+  <meta name="theme-color" content="#b2e9d6" />
+  <link rel="icon" href={url("favicon.ico")} sizes="48x48" />
+  <link rel="icon" href={url("favicon-32.png")} type="image/png" sizes="32x32" />
+  <link rel="icon" href={url("favicon-192.png")} type="image/png" sizes="192x192" />
+  <link rel="apple-touch-icon" href={url("apple-touch-icon.png")} />
+</head>
+<body>
+  <nav class="top">
+    <div class="top-in">
+      <a class="mark" href="#top">Charlotte Lewis</a>
+      <div class="menu">
+        <a href="#work">{t.nav.work}</a>
+        <a href="#polycloud">Polycloud</a>
+        <a href="#projects">{t.nav.projects}</a>
+        <a href="#education">{t.nav.education}</a>
+        <a href="#contact">{t.nav.contact}</a>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark mode">
+        <Moon size={18} class="icon moon" aria-hidden="true" />
+        <Sun size={18} class="icon sun" aria-hidden="true" />
+      </button>
+    </div>
+  </nav>
+
+  <header class="hero" id="top">
+    <div class="hero-grid">
+      <div class="hello">
+        <h1>Charlotte<br />Lewis</h1>
+        <p class="role">{t.role}</p>
+        <p class="intro">{t.intro}</p>
+        <p class="actions">
+          <a class="btn" href={`mailto:${links.email}`}><Mail size={18} class="icon" aria-hidden="true" />{t.email}</a>
+          <a class="btn ghost" href={links.github} target="_blank" rel="noopener"><Brand name="github" />GitHub</a>
+          <a class="btn ghost" href={links.linkedin} target="_blank" rel="noopener"><Brand name="linkedin" />LinkedIn</a>
+        </p>
+      </div>
+
+      <figure class="ticket" aria-label={t.pass.title}>
+      <div class="pass">
+        <div class="pass-main">
+          <div class="pass-head">
+            <span>{t.pass.title}</span>
+            <span class="pass-no">CL·2027</span>
+          </div>
+          <div class="route">
+            <div>
+              <small>{t.pass.from}</small>
+              <b>MPL</b>
+              <span>Montpellier</span>
+            </div>
+            <svg viewBox="0 0 64 24" aria-hidden="true">
+              <path d="M2 12h52" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 4" fill="none" />
+              <path d="M50 4l10 8-10 8" stroke="currentColor" stroke-width="2" fill="none" />
+            </svg>
+            <div class="right dest" data-dests={JSON.stringify(destinations)} data-open={t.pass.toValue}>
+              <small>{t.pass.to}</small>
+              <b class="code-flap" aria-label={t.pass.toValue}>ANY</b>
+              <span class="city" aria-hidden="true">{t.pass.toValue}</span>
+            </div>
+          </div>
+          <dl class="fields">
+            <div><dt>{t.pass.passenger}</dt><dd>LEWIS / CHARLOTTE</dd></div>
+            <div><dt>{t.pass.depart}</dt><dd>{t.pass.departValue}</dd></div>
+            <div><dt>{t.pass.length}</dt><dd>{t.pass.lengthValue}</dd></div>
+            <div><dt>{t.pass.role}</dt><dd>{t.pass.roleValue}</dd></div>
+            <div><dt>{t.pass.lang}</dt><dd>{t.pass.langValue}</dd></div>
+            <div><dt>{t.pass.passport}</dt><dd>{t.pass.passportValue}</dd></div>
+          </dl>
+        </div>
+        <div class="pass-stub" aria-hidden="true">
+          <div class="code"></div>
+          <span>c-r-lewis</span>
+        </div>
+      </div>
+      </figure>
+    </div>
+  </header>
+
+  <main>
+    <section id="work" class="sec">
+      <header class="sec-head">
+        <h2>{t.sections.work}</h2>
+        <p>{sec.work}</p>
+      </header>
+
+      <div class="journey" aria-hidden="true">
+        <div class="years">
+          {years.map((y) => <span style={`left:${pos([y, 1])}%`}>{y}</span>)}
+        </div>
+        <div class="grid">{years.map((y) => <span style={`left:${pos([y, 1])}%`}></span>)}</div>
+        {journey.map((j) => (
+          <div class={`row ${j.kind}`}>
+            <p class="who"><b>{j.label}</b> <span>{j.sub}</span></p>
+            <div class="track">
+              <i style={bar(j)} class={j.to ? "" : "open"}></i>
+              {j.kind === "next" && <em style={`left:${pos(j.from)}%`}>next</em>}
+            </div>
+          </div>
+        ))}
+        <div class="today" style={`--x:${today}`}><span>Today</span></div>
+      </div>
+
+      <div class="jobs">
+        {jobs.map((j) => (
+          <article class="job">
+            <div class="job-side">
+              <h3 class="co">{j.org}</h3>
+              <p class="when">{j.from} – {j.to ? j.to : t.present}</p>
+            </div>
+            <div>
+              <p class="job-role">{j.role} <span>· {j.kind}, {j.place}</span></p>
+              <ul>{j.points.map((p) => <li>{p}</li>)}</ul>
+              {j.stack.length > 0 && <p class="stack">{j.stack.join(" · ")}</p>}
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section id="polycloud" class="pc">
+      <div class="pc-in">
+        <div>
+          <p class="pc-kicker">{pc.kicker}</p>
+          <h2>Polycloud</h2>
+          <p class="pc-lead">{pc.lead}</p>
+          <p class="pc-mine">{pc.mine}</p>
+          <p class="actions">
+            <a class="btn" href={pc.url} target="_blank" rel="noopener">polycloud.fr<ArrowUpRight size={18} class="icon" aria-hidden="true" /></a>
+          </p>
+        </div>
+        <dl class="pc-facts">
+          {pc.facts.map((f) => <div><dt>{f.value}</dt><dd>{f.label}</dd></div>)}
+        </dl>
+      </div>
+    </section>
+
+    <section id="projects" class="sec">
+      <header class="sec-head">
+        <h2>{t.sections.projects}</h2>
+        <p>{sec.projects}</p>
+      </header>
+      <div class="projects">
+        {projects.map((p) => (
+          <a class="project" href={p.url ?? `${links.github}/${p.repo}`} target="_blank" rel="noopener">
+            <h3>{p.name}</h3>
+            <p>{p.text}</p>
+            <p class="stack">{p.stack.join(" · ")}</p>
+            <span class="go"><Brand name="github" size={16} />{t.viewCode}<ArrowUpRight size={16} class="icon arrow" aria-hidden="true" /></span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <div class="tint">
+      <section id="education" class="sec">
+        <header class="sec-head">
+          <h2>{t.nav.education}</h2>
+          <p>{sec.background}</p>
+        </header>
+        <div class="bg">
+          <div>
+            <h3 class="bg-title">{t.sections.education}</h3>
+            {education.map((e) => (
+              <div class="edu">
+                <p class="when">{e.dates}</p>
+                <p class="edu-t">{e.title}</p>
+                <p class="edu-s">{e.school} · {e.note}</p>
+              </div>
+            ))}
+          </div>
+          <div id="skills">
+            <h3 class="bg-title">{t.sections.skills}</h3>
+            <dl class="skills">
+              {skills.map((s) => <div><dt>{s.name}</dt><dd>{s.items.join(", ")}</dd></div>)}
+              <div><dt>Spoken</dt><dd>English and French, bilingual</dd></div>
+            </dl>
+          </div>
+          <div>
+            <h3 class="bg-title">{t.sections.outside}</h3>
+            {volunteering.map((v) => (
+              <div class="edu">
+                <p class="when">{v.dates}</p>
+                <p class="edu-t">{v.role}</p>
+                <p class="edu-s">{v.org}</p>
+              </div>
+            ))}
+            <div class="edu">
+              <p class="edu-t">{t.interests}</p>
+              <p class="edu-s">{interests}</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer id="contact" class="contact">
+    <h2>{t.sections.contact}</h2>
+    <p>{t.contactText}</p>
+    <p class="actions">
+      <a class="btn" href={`mailto:${links.email}`}><Mail size={18} class="icon" aria-hidden="true" />{t.email}</a>
+      <a class="btn ghost" href={links.github} target="_blank" rel="noopener"><Brand name="github" />GitHub</a>
+      <a class="btn ghost" href={links.linkedin} target="_blank" rel="noopener"><Brand name="linkedin" />LinkedIn</a>
+    </p>
+    <p class="fine">© {new Date().getFullYear()} Charlotte Lewis</p>
+  </footer>
+  <script>
+    // Destination board on the ticket: flips through airport codes like a split-flap display.
+    {
+      const box = document.querySelector<HTMLElement>(".dest");
+      const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (box && !still) {
+        const code = box.querySelector<HTMLElement>(".code-flap")!;
+        const city = box.querySelector<HTMLElement>(".city")!;
+        const list: [string, string][] = [["ANY", box.dataset.open!], ...JSON.parse(box.dataset.dests!)];
+        const abc = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        let i = 0;
+
+        const flip = (target: string) => {
+          let tick = 0;
+          const run = setInterval(() => {
+            tick++;
+            code.textContent = [...target]
+              .map((ch, k) => (tick > 4 + k * 3 ? ch : abc[Math.floor(Math.random() * 26)]))
+              .join("");
+            if (tick > 4 + (target.length - 1) * 3) clearInterval(run);
+          }, 45);
+        };
+
+        const next = () => {
+          if (document.hidden) return;
+          i = (i + 1) % list.length;
+          const [c, name] = list[i];
+          city.classList.add("swap");
+          setTimeout(() => { city.textContent = name; city.classList.remove("swap"); }, 200);
+          flip(c);
+        };
+        setTimeout(() => { next(); setInterval(next, 2800); }, 1600);
+      }
+    }
+  </script>
+  <script>
+    // Light/dark toggle: flips from whatever is showing now and remembers the choice.
+    {
+      const root = document.documentElement;
+      const btn = document.querySelector<HTMLButtonElement>(".theme")!;
+      const isDark = () =>
+        root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+      const sync = () => btn.setAttribute("aria-pressed", String(isDark()));
+      sync();
+      btn.addEventListener("click", () => {
+        const next = isDark() ? "light" : "dark";
+        root.dataset.theme = next;
+        try { localStorage.setItem("theme", next); } catch {}
+        sync();
+      });
+    }
+  </script>
+  <script>
+    // Sticky menu: frosted background once the page is scrolled, and highlight the section in view.
+    {
+      const bar = document.querySelector<HTMLElement>(".top")!;
+      const onScroll = () => bar.classList.toggle("scrolled", window.scrollY > 24);
+      onScroll();
+      window.addEventListener("scroll", onScroll, { passive: true });
+
+      const links = [...bar.querySelectorAll<HTMLAnchorElement>('.menu a[href^="#"]')];
+      const spy = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            if (!e.isIntersecting) continue;
+            for (const a of links) a.classList.toggle("on", a.hash === "#" + e.target.id);
+          }
+        },
+        { rootMargin: "-40% 0px -55% 0px" }
+      );
+      for (const a of links) {
+        const el = document.querySelector(a.hash);
+        if (el) spy.observe(el);
+      }
+    }
+  </script>
+</body>
+</html>
